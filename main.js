@@ -217,6 +217,173 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
   reset();
 })();
 
+// Animated illustrative QA automation runner in the hero terminal.
+(() => {
+  const terminal = document.getElementById('hero-terminal');
+  const cmdEl = document.getElementById('terminal-cmd-text');
+  const subtitleEl = document.getElementById('terminal-subtitle');
+  const checksWrap = document.getElementById('terminal-checks');
+  const statusEl = document.getElementById('terminal-status');
+  const progressBar = document.getElementById('terminal-progress-bar');
+  const footerLabel = document.getElementById('terminal-footer-label');
+  const pipelineEl = document.getElementById('terminal-pipeline');
+  const replayBtn = document.getElementById('terminal-replay');
+  const tagsWrap = document.getElementById('terminal-tags');
+  if (!terminal || !cmdEl || !checksWrap || !progressBar) return;
+
+  const fullCommand = cmdEl.textContent.trim();
+  const rows = [...checksWrap.querySelectorAll('.terminal-check')];
+  const stages = pipelineEl ? [...pipelineEl.querySelectorAll('span[data-stage]')] : [];
+  const tags = tagsWrap ? [...tagsWrap.querySelectorAll('span[data-tag]')] : [];
+  let runId = 0;
+  let isVisible = true;
+  let isPaused = false;
+  let resumeResolver = null;
+
+  const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+  const waitUntilActive = () => {
+    if (isVisible && !isPaused && !document.hidden) return Promise.resolve();
+    return new Promise((resolve) => { resumeResolver = resolve; });
+  };
+
+  const tryResume = () => {
+    if (resumeResolver && isVisible && !isPaused && !document.hidden) {
+      const resolve = resumeResolver;
+      resumeResolver = null;
+      resolve();
+    }
+  };
+
+  const setActiveTag = (tagName) => {
+    tags.forEach((tag) => tag.classList.toggle('is-active', Boolean(tagName) && tag.dataset.tag === tagName));
+  };
+
+  const setPipelineStage = (activeStage, completeAll = false) => {
+    stages.forEach((stage) => {
+      const idx = Number(stage.dataset.stage);
+      stage.classList.toggle('is-active', !completeAll && idx === activeStage);
+      stage.classList.toggle('is-complete', completeAll || (activeStage !== null && idx < activeStage));
+    });
+  };
+
+  const setStaticComplete = () => {
+    cmdEl.textContent = fullCommand;
+    subtitleEl?.classList.remove('is-dim');
+    statusEl?.classList.remove('is-running');
+    if (footerLabel) footerLabel.textContent = 'APPROACH';
+    progressBar.style.transform = 'scaleX(1)';
+    rows.forEach((row) => {
+      row.className = 'terminal-check is-done';
+      const icon = row.querySelector('.check-icon');
+      const state = row.querySelector('.check-state');
+      if (icon) icon.textContent = '✓';
+      if (state) state.textContent = 'ok';
+    });
+    setPipelineStage(null, true);
+    setActiveTag(null);
+  };
+
+  if (prefersReducedMotion.matches) {
+    setStaticComplete();
+    return;
+  }
+
+  const runCycle = async (id) => {
+    // Reset to queued state.
+    statusEl?.classList.add('is-running');
+    if (footerLabel) footerLabel.textContent = 'RUNNING';
+    subtitleEl?.classList.add('is-dim');
+    progressBar.style.transform = 'scaleX(0)';
+    cmdEl.textContent = '';
+    setActiveTag(null);
+    setPipelineStage(-1, false);
+    rows.forEach((row) => {
+      row.className = 'terminal-check is-pending';
+      const icon = row.querySelector('.check-icon');
+      const state = row.querySelector('.check-state');
+      if (icon) icon.textContent = '·';
+      if (state) state.textContent = '';
+    });
+
+    // Type the CLI command.
+    for (let c = 1; c <= fullCommand.length; c += 1) {
+      await sleep(34);
+      if (id !== runId) return;
+      cmdEl.textContent = fullCommand.slice(0, c);
+    }
+
+    subtitleEl?.classList.remove('is-dim');
+    await sleep(220);
+    if (id !== runId) return;
+
+    // Execute each coverage check sequentially.
+    for (let i = 0; i < rows.length; i += 1) {
+      const row = rows[i];
+      const icon = row.querySelector('.check-icon');
+      const state = row.querySelector('.check-state');
+      const stage = Number(row.dataset.stage || 0);
+
+      row.className = 'terminal-check is-running';
+      if (icon) icon.textContent = '';
+      if (state) state.textContent = 'run…';
+      setActiveTag(row.dataset.tag || null);
+      setPipelineStage(stage, false);
+      progressBar.style.transform = `scaleX(${(i + 0.35) / rows.length})`;
+
+      await sleep(540);
+      if (id !== runId) return;
+
+      row.className = 'terminal-check is-done just-passed';
+      if (icon) icon.textContent = '✓';
+      if (state) state.textContent = 'ok';
+      progressBar.style.transform = `scaleX(${(i + 1) / rows.length})`;
+
+      await sleep(140);
+      if (id !== runId) return;
+    }
+
+    // Hold completed summary cleanly before looping.
+    statusEl?.classList.remove('is-running');
+    if (footerLabel) footerLabel.textContent = 'APPROACH';
+    setPipelineStage(null, true);
+    setActiveTag(null);
+
+    await sleep(4400);
+    if (id !== runId) return;
+    await waitUntilActive();
+    if (id !== runId) return;
+    runCycle(id);
+  };
+
+  const startFresh = () => {
+    runId += 1;
+    runCycle(runId);
+  };
+
+  replayBtn?.addEventListener('click', () => {
+    isPaused = false;
+    startFresh();
+  });
+
+  terminal.addEventListener('mouseenter', () => { isPaused = true; });
+  terminal.addEventListener('mouseleave', () => { isPaused = false; tryResume(); });
+  document.addEventListener('visibilitychange', tryResume);
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        isVisible = entry.isIntersecting;
+        tryResume();
+      });
+    }, { threshold: 0.2 });
+    observer.observe(terminal);
+  }
+
+  // Kick off shortly after initial paint so hero reveal feels smooth.
+  window.setTimeout(startFresh, 320);
+})();
+
 // Keep the footer year current without requiring a yearly edit.
 (() => {
   const year = document.getElementById('year');

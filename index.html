@@ -12,6 +12,7 @@
   <meta property="og:title" content="Rakib Mahmood Razeen | SQA Engineer">
   <meta property="og:description" content="Quality engineering across web, mobile, APIs, and enterprise integrations.">
   <meta property="og:url" content="https://rmrazeen.github.io/razeen/">
+  <meta property="og:image" content="https://rmrazeen.github.io/razeen/assets/razeen.jpeg">
   <link rel="canonical" href="https://rmrazeen.github.io/razeen/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +69,7 @@
       <div class="container hero-layout">
         <div class="hero-copy" data-reveal>
           <div class="hero-presence">
-            <div class="profile-avatar" aria-label="Rakib Mahmood Razeen initials">RM<span aria-hidden="true">✓</span></div>
+            <div class="profile-avatar"><img src="assets/razeen.jpeg" alt="Portrait of Rakib Mahmood Razeen" width="350" height="350" fetchpriority="high"><span aria-hidden="true">✓</span></div>
             <span class="availability-pill"><i aria-hidden="true"></i> 4+ Years in Software Quality Assurance</span>
           </div>
           <h1 class="hero-title">Rakib Mahmood<br><span>Razeen</span></h1>
@@ -92,23 +93,42 @@
         </div>
 
         <aside class="hero-terminal-wrap" aria-label="Illustrative quality assurance workflow" data-reveal>
-          <div class="terminal-window">
-            <div class="terminal-titlebar"><div class="terminal-dots"><i></i><i></i><i></i></div><span>qa-workflow.snapshot</span><b>ILLUSTRATIVE</b></div>
+          <div class="terminal-window" id="hero-terminal">
+            <div class="terminal-titlebar">
+              <div class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="terminal-filename">qa-workflow.snapshot</span>
+              <span class="terminal-status" id="terminal-status"><i aria-hidden="true"></i><b>ILLUSTRATIVE</b></span>
+              <button class="terminal-replay" id="terminal-replay" type="button" aria-label="Replay workflow animation" title="Replay workflow">↻</button>
+            </div>
+            <div class="terminal-progress" aria-hidden="true"><span id="terminal-progress-bar"></span></div>
             <div class="terminal-body">
-              <p class="terminal-command"><span>$</span> qa-focus --profile razeen</p>
-              <p class="terminal-muted">Quality coverage across current and previous projects</p>
-              <div class="terminal-checks">
-                <div><i>✓</i><code>lifeline-plus</code><span>functional &amp; regression testing</span></div>
-                <div><i>✓</i><code>agent-hierarchy</code><span>requirement-based test cases</span></div>
-                <div><i>✓</i><code>rest-api</code><span>Playwright request / response checks</span></div>
-                <div><i>✓</i><code>service-integration</code><span>REST, gRPC &amp; APIM validation</span></div>
-                <div><i>✓</i><code>pos-workflows</code><span>retail &amp; restaurant operations QA</span></div>
-                <div><i>✓</i><code>data-integrity</code><span>SQL &amp; reconciliation checks</span></div>
+              <p class="terminal-command"><span>$</span> <span class="terminal-cmd-text" id="terminal-cmd-text">qa-focus --profile razeen</span><span class="terminal-cursor" aria-hidden="true"></span></p>
+              <p class="terminal-muted" id="terminal-subtitle">Quality coverage across current and previous projects</p>
+              <div class="terminal-checks" id="terminal-checks">
+                <div class="terminal-check is-done" data-tag="ui" data-stage="0"><i class="check-icon" aria-hidden="true">✓</i><code>lifeline-plus</code><span>functional &amp; regression testing</span><em class="check-state">ok</em></div>
+                <div class="terminal-check is-done" data-tag="ui" data-stage="0"><i class="check-icon" aria-hidden="true">✓</i><code>agent-hierarchy</code><span>requirement-based test cases</span><em class="check-state">ok</em></div>
+                <div class="terminal-check is-done" data-tag="playwright" data-stage="1"><i class="check-icon" aria-hidden="true">✓</i><code>rest-api</code><span>Playwright request / response checks</span><em class="check-state">ok</em></div>
+                <div class="terminal-check is-done" data-tag="api" data-stage="1"><i class="check-icon" aria-hidden="true">✓</i><code>service-integration</code><span>REST, gRPC &amp; APIM validation</span><em class="check-state">ok</em></div>
+                <div class="terminal-check is-done" data-tag="ui" data-stage="2"><i class="check-icon" aria-hidden="true">✓</i><code>pos-workflows</code><span>retail &amp; restaurant operations QA</span><em class="check-state">ok</em></div>
+                <div class="terminal-check is-done" data-tag="sql" data-stage="3"><i class="check-icon" aria-hidden="true">✓</i><code>data-integrity</code><span>SQL &amp; reconciliation checks</span><em class="check-state">ok</em></div>
               </div>
-              <div class="terminal-footer"><span>APPROACH</span><strong>ANALYSE → TEST → VERIFY → REPORT</strong></div>
+              <div class="terminal-footer">
+                <span id="terminal-footer-label">APPROACH</span>
+                <strong class="terminal-pipeline" id="terminal-pipeline">
+                  <span class="is-complete" data-stage="0">ANALYSE</span><i aria-hidden="true">→</i>
+                  <span class="is-complete" data-stage="1">TEST</span><i aria-hidden="true">→</i>
+                  <span class="is-complete" data-stage="2">VERIFY</span><i aria-hidden="true">→</i>
+                  <span class="is-complete" data-stage="3">REPORT</span>
+                </strong>
+              </div>
             </div>
           </div>
-          <div class="terminal-tags"><span>UI &amp; Functional QA</span><span>REST / gRPC</span><span>Playwright</span><span>SQL Integrity</span></div>
+          <div class="terminal-tags" id="terminal-tags">
+            <span data-tag="ui">UI &amp; Functional QA</span>
+            <span data-tag="api">REST / gRPC</span>
+            <span data-tag="playwright">Playwright</span>
+            <span data-tag="sql">SQL Integrity</span>
+          </div>
         </aside>
       </div>
     </section>

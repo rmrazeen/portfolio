@@ -7,5 +7,4 @@ A responsive, static portfolio website for a Software Quality Assurance Engineer
 - `index.html` — portfolio content and page structure
 - `styles.css` — responsive layout, typography, light/dark themes, and visual components
 - `main.js` — theme control, mobile navigation, scroll reveals, and the illustrative QA scenario runner
-- `assets/` — supplied CV PDF, Playwright report screenshot, and favicon
-
+- `assets/` — portrait photo, supplied CV PDF, Playwright report screenshot, and favicon
